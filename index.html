@@ -150,10 +150,6 @@ h2.h2{margin:0;font-size:clamp(28px,3.4vw,44px);line-height:1.4;font-weight:600}
 .footer-col.a{gap:14px}
 .footer-col.b{gap:6px;max-width:340px}
 .footer p{margin:0;font-size:13px;color:var(--muted)}
-.wa-link{font-size:15px;color:#fff;display:flex;gap:8px;align-items:center;min-height:32px}
-.wa-link:hover{color:var(--gold)}
-.wa-link:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
-.wa-link .ic{color:var(--gold);font-size:20px}
 
 /* Mobile sticky bar */
 .sticky{position:fixed;inset:auto 0 0 0;z-index:40;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(11,23,48,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,.08)}
@@ -371,7 +367,6 @@ body.modal-open .sticky{display:none}
         <p dir="ltr">© 2026 CEO Business School</p>
       </div>
       <div class="footer-col b">
-        <a class="wa-link" id="wa-link" href="https://wa.me/201041091902" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg><span>واتساب:</span><span dir="ltr">+20 104 109 1902</span></a>
         <p>بياناتك تُستخدم فقط للتواصل بخصوص هذه المحاضرة.</p>
       </div>
     </div>
@@ -465,7 +460,6 @@ body.modal-open .sticky{display:none}
   var cfgText = { date: CONFIG.DATE_TEXT, time: CONFIG.TIME_TEXT, dateShort: dateShort };
   all('[data-cfg]').forEach(function (el) { el.textContent = cfgText[el.getAttribute('data-cfg')] || ''; });
   var waBase = 'https://wa.me/' + CONFIG.WHATSAPP_NUMBER;
-  $('wa-link').href = waBase;
   $('wa-confirm').href = waBase;
 
   // ----- Modal -----
