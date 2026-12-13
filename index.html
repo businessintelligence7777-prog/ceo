@@ -410,9 +410,14 @@ body.modal-open .sticky{display:none}
           <div class="err" id="err-phone" role="alert"></div>
         </div>
         <div class="field">
+          <label for="mc-email">البريد الإلكتروني (اختياري)</label>
+          <input class="input ltr" id="mc-email" name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="name@example.com" aria-describedby="err-email">
+          <div class="err" id="err-email" role="alert"></div>
+        </div>
+        <div class="field">
           <label class="consent" for="mc-consent">
             <input id="mc-consent" name="consent" type="checkbox" required aria-describedby="err-consent">
-            <span>أوافق على التواصل معي عبر الواتساب بخصوص هذه المحاضرة.</span>
+            <span>أوافق على التواصل معي عبر الواتساب أو البريد الإلكتروني بخصوص هذه المحاضرة.</span>
           </label>
           <div class="err" id="err-consent" role="alert"></div>
         </div>
@@ -465,7 +470,7 @@ body.modal-open .sticky{display:none}
   // ----- Modal -----
   var modal = $('mc-modal'), panel = modal.querySelector('.panel');
   var form = $('mc-form'), success = $('mc-success'), submitBtn = $('mc-submit');
-  var fName = $('mc-name'), fCode = $('mc-code'), fPhone = $('mc-phone'), fConsent = $('mc-consent');
+  var fName = $('mc-name'), fCode = $('mc-code'), fPhone = $('mc-phone'), fEmail = $('mc-email'), fConsent = $('mc-consent');
   var lastFocus = null, submitting = false, formStarted = false;
   var SUBMIT_LABEL = submitBtn.textContent, SUBMITTING_LABEL = 'جارٍ الحجز…';
 
@@ -512,6 +517,7 @@ body.modal-open .sticky{display:none}
   var fields = {
     name: { el: fName, err: $('err-name') },
     phone: { el: fPhone, err: $('err-phone') },
+    email: { el: fEmail, err: $('err-email') },
     consent: { el: fConsent, err: $('err-consent') }
   };
   function setError(key, msg) {
@@ -522,6 +528,7 @@ body.modal-open .sticky{display:none}
   form.addEventListener('input', function () { if (!formStarted) { formStarted = true; logStep('form_start'); } });
   fName.addEventListener('input', function () { setError('name'); });
   fPhone.addEventListener('input', function () { setError('phone'); });
+  fEmail.addEventListener('input', function () { setError('email'); });
   fCode.addEventListener('change', function () { setError('phone'); });
   fConsent.addEventListener('change', function () { setError('consent'); });
 
@@ -644,10 +651,11 @@ body.modal-open .sticky{display:none}
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (submitting) return;
-    var name = fName.value.trim(), phone = cleanPhone(fPhone.value);
+    var name = fName.value.trim(), phone = cleanPhone(fPhone.value), email = fEmail.value.trim().toLowerCase();
     var errors = {};
     if (name.length < 3) errors.name = 'اكتب اسمك بالكامل.';
     if (!/^\d{7,12}$/.test(phone)) errors.phone = 'اكتب رقم جوال صحيح.';
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) errors.email = 'اكتب بريدًا إلكترونيًا صحيحًا، أو اترك الخانة فارغة.';
     if (!fConsent.checked) errors.consent = 'من فضلك وافق على التواصل معك بخصوص المحاضرة.';
     Object.keys(fields).forEach(function (k) { setError(k, errors[k]); });
     var bad = Object.keys(fields).filter(function (k) { return errors[k]; });
@@ -655,7 +663,7 @@ body.modal-open .sticky{display:none}
 
     submitting = true; submitBtn.disabled = true; submitBtn.textContent = SUBMITTING_LABEL;
     var lead = {
-      lead_id: newId(), visitor_id: visitorId, name: name, phone: fCode.value + phone,
+      lead_id: newId(), visitor_id: visitorId, name: name, phone: fCode.value + phone, email: email,
       utm_source: tracking.utm_source || '', utm_medium: tracking.utm_medium || '', utm_campaign: tracking.utm_campaign || '',
       utm_content: tracking.utm_content || '', utm_term: tracking.utm_term || '',
       click_id: tracking.click_id || '', referrer: tracking.referrer || '',

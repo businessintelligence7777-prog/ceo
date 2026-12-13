@@ -9,7 +9,7 @@
  */
 var SHEET_NAME = 'Registrations';
 var HEADERS = ['التاريخ', 'الاسم', 'الجوال', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content',
-  'utm_term', 'click_id', 'referrer', 'الصفحة', 'lead_id'];
+  'utm_term', 'click_id', 'referrer', 'الصفحة', 'lead_id', 'الإيميل'];
 var LEAD_ID_COL = 12;
 
 function doPost(e) {
@@ -17,6 +17,8 @@ function doPost(e) {
   var name = clean_(p.name, 120);
   var phone = clean_(p.phone, 20).replace(/[^\d+]/g, '');
   var leadId = clean_(p.lead_id, 64);
+  var email = clean_(p.email, 160).toLowerCase();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) email = '';
   if (name.length < 3 || !/^\+\d{8,15}$/.test(phone)) return json_({ ok: false, error: 'invalid' });
 
   var lock = LockService.getScriptLock();
@@ -28,7 +30,7 @@ function doPost(e) {
     sheet.appendRow([new Date(), safe_(name), "'" + phone,
       safe_(clean_(p.utm_source, 100)), safe_(clean_(p.utm_medium, 100)), safe_(clean_(p.utm_campaign, 100)),
       safe_(clean_(p.utm_content, 100)), safe_(clean_(p.utm_term, 100)), safe_(clean_(p.click_id, 200)),
-      safe_(clean_(p.referrer, 200)), safe_(clean_(p.page, 200)), safe_(leadId)]);
+      safe_(clean_(p.referrer, 200)), safe_(clean_(p.page, 200)), safe_(leadId), safe_(email)]);
   } finally {
     lock.releaseLock();
   }
@@ -48,6 +50,10 @@ function getSheet_() {
     sheet.setFrozenRows(1);
     sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
     sheet.setRightToLeft(true);
+  }
+  // Sheets created before the email column existed: add the missing header cells (new columns go last).
+  if (sheet.getLastColumn() < HEADERS.length) {
+    for (var c = sheet.getLastColumn() + 1; c <= HEADERS.length; c++) sheet.getRange(1, c).setValue(HEADERS[c - 1]).setFontWeight('bold');
   }
   return sheet;
 }
