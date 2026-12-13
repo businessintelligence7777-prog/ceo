@@ -410,8 +410,8 @@ body.modal-open .sticky{display:none}
           <div class="err" id="err-phone" role="alert"></div>
         </div>
         <div class="field">
-          <label for="mc-email">البريد الإلكتروني (اختياري)</label>
-          <input class="input ltr" id="mc-email" name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="name@example.com" aria-describedby="err-email">
+          <label for="mc-email">البريد الإلكتروني</label>
+          <input class="input ltr" id="mc-email" name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="name@example.com" required aria-describedby="err-email">
           <div class="err" id="err-email" role="alert"></div>
         </div>
         <div class="field">
@@ -655,7 +655,7 @@ body.modal-open .sticky{display:none}
     var errors = {};
     if (name.length < 3) errors.name = 'اكتب اسمك بالكامل.';
     if (!/^\d{7,12}$/.test(phone)) errors.phone = 'اكتب رقم جوال صحيح.';
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) errors.email = 'اكتب بريدًا إلكترونيًا صحيحًا، أو اترك الخانة فارغة.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) errors.email = 'اكتب بريدًا إلكترونيًا صحيحًا.';
     if (!fConsent.checked) errors.consent = 'من فضلك وافق على التواصل معك بخصوص المحاضرة.';
     Object.keys(fields).forEach(function (k) { setError(k, errors[k]); });
     var bad = Object.keys(fields).filter(function (k) { return errors[k]; });
