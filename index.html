@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ماستر كلاس القيادة المجاني | CEO Business School</title>
+<meta name="description" content="ماستر كلاس تفاعلي مجاني في القيادة مع د. هاني عيد عبد المجيد، الاثنين 14 ديسمبر، 7 مساءً بتوقيت السعودية.">
+<meta property="og:title" content="ماستر كلاس القيادة المجاني | CEO Business School">
+<meta property="og:description" content="ماستر كلاس تفاعلي مجاني في القيادة مع د. هاني عيد عبد المجيد، الاثنين 14 ديسمبر، 7 مساءً بتوقيت السعودية.">
+<!-- TODO: replace with an absolute URL once the domain is known, e.g. https://example.com/assets/og-image.jpg -->
+<meta property="og:image" content="assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1730">
+
+<!-- ===== SNAPCHAT PIXEL: paste the Snap Pixel base code here (must define window.snaptr) ===== -->
+
+<!-- ===== META PIXEL: paste the Meta Pixel base code here (must define window.fbq) ===== -->
+
+<link rel="preload" as="image" href="assets/hero-mobile.jpg" media="(max-width: 767px)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/hero-desktop.jpg" media="(min-width: 768px)" fetchpriority="high">
+<link rel="preload" as="font" type="font/ttf" href="assets/fonts/graphology-regular.ttf" crossorigin>
+<link rel="preload" as="font" type="font/ttf" href="assets/fonts/graphology-bold.ttf" crossorigin>
+
+
+<style>
+@font-face{font-family:'Graphology';src:url('assets/fonts/graphology-light.ttf') format('truetype');font-weight:300;font-display:swap}
+@font-face{font-family:'Graphology';src:url('assets/fonts/graphology-regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'Graphology';src:url('assets/fonts/graphology-medium.ttf') format('truetype');font-weight:500;font-display:swap}
+@font-face{font-family:'Graphology';src:url('assets/fonts/graphology-semi-bold.ttf') format('truetype');font-weight:600;font-display:swap}
+@font-face{font-family:'Graphology';src:url('assets/fonts/graphology-bold.ttf') format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:'Graphology';src:url('assets/fonts/graphology-extra-bold.ttf') format('truetype');font-weight:800;font-display:swap}
+@font-face{font-family:'Montserrat';src:url('assets/fonts/Montserrat-VariableFont_wght.ttf') format('truetype');font-weight:100 900;font-display:swap;unicode-range:U+0030-0039,U+0041-005A,U+0061-007A,U+002B,U+00A9}
+
+:root{
+  --bg:#0b1730;--navy-2:#13294b;--hero:rgb(2,12,42);
+  --gold:#c9a24a;--gold-hover:#d8b660;
+  --text:#fff;--muted:#c8d2e0;
+  --rhythm:clamp(64px,10vw,140px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Montserrat','Graphology',system-ui,sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased}
+body.modal-open{overflow:hidden}
+img{max-width:none}
+a{color:var(--gold);text-decoration:none}
+a:hover{color:#e2c172}
+button{font-family:inherit}
+[hidden]{display:none!important}
+.page{overflow-x:hidden;min-height:100vh}
+.wrap{position:relative;max-width:1100px;margin:0 auto}
+.glow{position:absolute;pointer-events:none}
+.glow-blue{filter:blur(20px)}
+.ic{display:inline-block;width:1em;height:1em;fill:currentColor;flex:none}
+.ico{color:var(--gold);font-size:1.25em;vertical-align:-.2em;margin-inline-end:7px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;font-weight:600;cursor:pointer;transition:background .2s,color .2s}
+.btn:focus-visible,.card-cta:focus-visible,.sticky-btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.btn-gold{background:var(--gold);color:var(--bg);font-size:16px;padding:0 34px;min-height:48px}
+.btn-gold:hover{background:var(--gold-hover)}
+.btn-outline{background:transparent;color:var(--gold);border:1px solid var(--gold);font-size:15px;padding:0 28px;min-height:44px}
+.btn-outline:hover{background:var(--gold);color:var(--bg)}
+
+h2.h2{margin:0;font-size:clamp(28px,3.4vw,44px);line-height:1.4;font-weight:600}
+
+/* 1. Hero */
+.hero{position:relative;display:flex;flex-direction:column;align-items:center;background:linear-gradient(to bottom,rgb(2,12,42) 0%,rgb(2,12,42) 78%,#0b1730 100%)}
+.topbar{width:100%;max-width:1200px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;position:relative;z-index:3}
+.logo{height:40px;width:auto;display:block}
+.pill-free{background:var(--gold);color:var(--bg);font-weight:700;font-size:15px;padding:5px 22px;border-radius:999px}
+.hero-text{position:relative;z-index:2;width:100%;max-width:860px;padding:clamp(12px,3vh,36px) 20px 0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.badge{border:1px solid rgba(201,162,74,.7);color:var(--gold);font-size:13px;font-weight:500;padding:3px 14px;border-radius:999px}
+.hero h1{margin:0;font-size:clamp(32px,4.6vw,58px);line-height:1.3;font-weight:700;text-wrap:balance}
+.hero h1 span{color:var(--gold)}
+.hero-sub{margin:0;font-size:clamp(15px,1.3vw,17px);color:var(--muted);max-width:460px;text-wrap:pretty}
+.info-row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:14px;color:#fff}
+.hero-text .btn{margin-top:6px}
+.hero-media{position:relative;width:100%;z-index:1;overflow:hidden}
+.hero-glow{left:50%;bottom:-10%;transform:translateX(-50%);width:min(120%,1100px);height:90%;background:radial-gradient(closest-side,rgba(201,162,74,.22),transparent)}
+.hero-media img{position:relative;display:block;width:100%;height:auto;aspect-ratio:1122/1402;margin-top:-24%;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 100%)}
+.hero-edge{position:absolute;pointer-events:none}
+.hero-edge.t{inset:0 0 auto 0;height:38%;background:linear-gradient(to bottom,rgb(2,12,42) 0%,rgb(2,12,42) 12%,rgba(2,12,42,0) 100%)}
+.hero-edge.l{inset:0 auto 0 0;width:12%;background:linear-gradient(to right,rgb(2,12,42),rgba(2,12,42,0))}
+.hero-edge.r{inset:0 0 0 auto;width:12%;background:linear-gradient(to left,rgb(2,12,42),rgba(2,12,42,0))}
+.hero-edge.b{inset:auto 0 0 0;height:22%;background:linear-gradient(to bottom,rgba(11,23,48,0),#0b1730)}
+
+/* 2. About */
+.about{position:relative;padding:var(--rhythm) 20px}
+.about .glow{top:10%;inset-inline-start:-10%;width:min(70%,760px);height:80%;background:radial-gradient(closest-side,rgba(38,78,146,.55),transparent)}
+.about-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(20px,5vw,80px);align-items:start}
+.about-grid h2{text-wrap:balance}
+.about-body{display:flex;flex-direction:column;align-items:flex-start;gap:22px;max-width:440px}
+.about-body p{margin:0;font-size:16px;color:var(--muted);text-wrap:pretty}
+
+/* 3. What you'll get */
+.get{position:relative;padding:0 20px var(--rhythm)}
+.get .glow{top:-8%;left:50%;transform:translateX(-50%);width:min(130%,1300px);height:116%;background:radial-gradient(closest-side,rgba(38,78,146,.5),transparent)}
+.get h2{margin:0 0 clamp(24px,3vw,40px)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.card{position:relative;background:#0b1730;border:1px solid rgba(255,255,255,.08);border-radius:16px;overflow:hidden;min-height:clamp(190px,18vw,236px);padding:22px 24px;display:flex;flex-direction:column;justify-content:space-between}
+.card img{position:absolute;top:0;left:-3%;height:100%;width:auto;aspect-ratio:4/3;display:block;
+  -webkit-mask-image:radial-gradient(ellipse 50% 52% at 50% 52%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 50% 52% at 50% 52%,#000 62%,transparent 100%)}
+.card h3{position:relative;margin:0;max-width:50%;font-size:clamp(16px,1.45vw,19px);font-weight:500;line-height:1.65;text-wrap:pretty}
+.card .idx{position:relative;color:var(--gold);font-size:13px;font-weight:500;letter-spacing:.08em}
+.card-cta{background:var(--gold);color:var(--bg);border:0;border-radius:16px;text-align:start;padding:22px 24px;min-height:clamp(190px,18vw,236px);cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;transition:background .2s}
+.card-cta:hover{background:var(--gold-hover)}
+.card-cta .t{font-size:clamp(20px,2vw,26px);font-weight:600;line-height:1.5;max-width:70%;text-wrap:balance}
+.card-cta .a{font-size:24px;line-height:1}
+
+/* 4. Who is it for */
+.who{padding:0 20px var(--rhythm)}
+.who-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(24px,5vw,80px);align-items:start}
+.who h2{margin:0 0 12px}
+.who p{margin:0;font-size:16px;color:var(--muted);max-width:360px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:0;padding:0}
+.chips li{border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:7px 18px;font-size:15px}
+
+/* 5. Speaker */
+.speaker{position:relative;padding:0 20px var(--rhythm)}
+.speaker .glow{top:-10%;inset-inline-end:-10%;width:min(80%,820px);height:120%;background:radial-gradient(closest-side,rgba(38,78,146,.5),transparent)}
+.speaker-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(28px,5vw,80px);align-items:start}
+.speaker h2{margin:0 0 10px;font-size:clamp(26px,3vw,40px);line-height:1.45;font-weight:600;text-wrap:balance}
+.speaker .role{margin:0 0 18px;color:var(--gold);font-size:16px;font-weight:500}
+.speaker .bio{margin:0;font-size:15px;color:var(--muted);text-wrap:pretty}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.stat{background:#0b1730;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:20px 18px;min-height:132px}
+.stat .n{color:var(--gold);font-size:clamp(20px,2vw,26px);font-weight:600;line-height:1.4}
+.stat .l{color:var(--muted);font-size:13px;margin-top:8px}
+
+/* 6. Closing */
+.closing{position:relative;text-align:center;overflow:hidden;background:linear-gradient(to bottom,#0b1730 0%,#13294b 45%,#0b1730 100%)}
+.closing-text{padding:clamp(40px,6vw,80px) 20px 0;position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px}
+.closing h2{margin:0;font-size:clamp(32px,4.4vw,56px);line-height:1.3;font-weight:600}
+.closing .line{margin:0;font-size:clamp(16px,1.5vw,19px);color:#fff}
+.closing .when{margin:0;font-size:13px;color:var(--muted);max-width:480px}
+.closing .btn{margin-top:10px}
+.closing-media{position:relative;max-width:1100px;margin:clamp(4px,1vw,16px) auto 0}
+.closing-media .glow{inset:15% 5% 0;background:radial-gradient(closest-side,rgba(201,162,74,.26),transparent)}
+.closing-media img{position:relative;width:100%;height:auto;display:block;
+  -webkit-mask-image:radial-gradient(ellipse 60% 70% at 50% 55%,#000 45%,transparent 100%);mask-image:radial-gradient(ellipse 60% 70% at 50% 55%,#000 45%,transparent 100%)}
+
+/* Footer */
+.footer{padding:24px 20px 100px}
+.footer-box{max-width:1100px;margin:0 auto;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px}
+.footer-col{display:flex;flex-direction:column;align-items:flex-start}
+.footer-col.a{gap:14px}
+.footer-col.b{gap:6px;max-width:340px}
+.footer p{margin:0;font-size:13px;color:var(--muted)}
+.wa-link{font-size:15px;color:#fff;display:flex;gap:8px;align-items:center;min-height:32px}
+.wa-link:hover{color:var(--gold)}
+.wa-link:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+.wa-link .ic{color:var(--gold);font-size:20px}
+
+/* Mobile sticky bar */
+.sticky{position:fixed;inset:auto 0 0 0;z-index:40;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(11,23,48,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,.08)}
+.sticky-btn{width:100%;background:var(--gold);color:var(--bg);border:0;border-radius:999px;font-size:17px;font-weight:700;min-height:50px;cursor:pointer}
+body.modal-open .sticky{display:none}
+
+/* Modal */
+@keyframes mcFade{from{opacity:0}to{opacity:1}}
+@keyframes mcUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(4,10,24,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;animation:mcFade .2s ease}
+.panel{position:relative;width:100%;max-width:460px;max-height:calc(100vh - 32px);max-height:calc(100svh - 32px);overflow-y:auto;background:var(--navy-2);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:28px 22px 22px;box-shadow:0 30px 80px rgba(0,0,0,.55);animation:mcUp .25s ease}
+.close-x{position:absolute;top:10px;left:10px;width:44px;height:44px;border-radius:50%;background:transparent;border:0;color:var(--muted);font-size:24px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:1}
+.close-x:hover{color:#fff;background:rgba(255,255,255,.08)}
+.close-x:focus-visible{outline:2px solid var(--gold)}
+.form{display:flex;flex-direction:column;gap:14px}
+.form-head{padding-inline-end:36px}
+.form-head h2{margin:0 0 4px;font-size:24px;font-weight:700;line-height:1.4}
+.form-head p{margin:0;font-size:14px;color:var(--muted)}
+.field>label{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+.input,.select{height:50px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:#0b1730;color:#fff;font-family:inherit;font-size:16px;padding:0 14px;outline:none}
+.input{width:100%}
+.input.ltr{text-align:left}
+.select{font-size:15px;padding:0 8px;flex:none}
+.input:focus,.select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,74,.3)}
+.phone-row{display:flex;gap:8px}
+.phone-row .input{flex:1;min-width:0;width:auto}
+.err{color:#ff9d9d;font-size:13px;margin-top:4px}
+.err:empty{display:none}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted);cursor:pointer}
+.consent input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--gold);flex:none}
+.consent input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.submit{background:var(--gold);color:var(--bg);border:0;border-radius:14px;font-size:17px;font-weight:700;min-height:54px;cursor:pointer;transition:background .2s}
+.submit:hover{background:var(--gold-hover)}
+.submit:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.submit:disabled{cursor:default;opacity:.8}
+.free-note{margin:0;text-align:center;font-size:13px;color:var(--muted)}
+
+.success{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding-top:8px}
+.ok-circle{width:64px;height:64px;border-radius:50%;background:#25D366;color:#0b1730;display:flex;align-items:center;justify-content:center;font-size:34px;line-height:1}
+.success h2{margin:0;font-size:26px;font-weight:700}
+.success h2:focus{outline:none}
+.success p{margin:0;font-size:15px;color:var(--muted)}
+.when-box{width:100%;border:1px solid var(--gold);background:rgba(201,162,74,.1);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:500;color:#fff}
+.wa-btn{width:100%;background:#25D366;color:#06281a;border-radius:14px;font-size:18px;font-weight:700;min-height:58px;display:flex;align-items:center;justify-content:center;padding:10px 16px}
+.wa-btn:hover{background:#3be07a;color:#06281a}
+.wa-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.wa-btn .ic{font-size:26px;margin-inline-end:10px}
+.text-btn{background:transparent;border:0;color:var(--muted);font-size:14px;min-height:44px;padding:0 20px;cursor:pointer;text-decoration:underline}
+.text-btn:hover{color:#fff}
+.text-btn:focus-visible{outline:2px solid var(--gold)}
+
+/* Scroll reveal (classes are only added by JS, so content is never hidden without it) */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease,background .2s}
+.rv.in{opacity:1;transform:none}
+
+/* Desktop */
+@media (min-width:768px){
+  .hero-media img{aspect-ratio:1672/941;margin-top:-6%;
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 24%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 24%,#000 100%)}
+  .footer{padding:24px 20px 40px}
+  .sticky{display:none}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none;transition:none}
+  .modal,.panel{animation:none}
+}
+</style>
+</head>
+<body>
+<!-- Icons: Phosphor Light (inlined) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-calendar-blank" viewBox="0 0 256 256"><path d="M208,34H182V24a6,6,0,0,0-12,0V34H86V24a6,6,0,0,0-12,0V34H48A14,14,0,0,0,34,48V208a14,14,0,0,0,14,14H208a14,14,0,0,0,14-14V48A14,14,0,0,0,208,34ZM48,46H74V56a6,6,0,0,0,12,0V46h84V56a6,6,0,0,0,12,0V46h26a2,2,0,0,1,2,2V82H46V48A2,2,0,0,1,48,46ZM208,210H48a2,2,0,0,1-2-2V94H210V208A2,2,0,0,1,208,210Z"/></symbol><symbol id="i-clock" viewBox="0 0 256 256"><path d="M128,26A102,102,0,1,0,230,128,102.12,102.12,0,0,0,128,26Zm0,192a90,90,0,1,1,90-90A90.1,90.1,0,0,1,128,218Zm62-90a6,6,0,0,1-6,6H128a6,6,0,0,1-6-6V72a6,6,0,0,1,12,0v50h50A6,6,0,0,1,190,128Z"/></symbol><symbol id="i-laptop" viewBox="0 0 256 256"><path d="M232,170H222V72a22,22,0,0,0-22-22H56A22,22,0,0,0,34,72v98H24a6,6,0,0,0-6,6v16a22,22,0,0,0,22,22H216a22,22,0,0,0,22-22V176A6,6,0,0,0,232,170ZM46,72A10,10,0,0,1,56,62H200a10,10,0,0,1,10,10v98H46ZM226,192a10,10,0,0,1-10,10H40a10,10,0,0,1-10-10V182H226ZM150,88a6,6,0,0,1-6,6H112a6,6,0,0,1,0-12h32A6,6,0,0,1,150,88Z"/></symbol><symbol id="i-arrow-left" viewBox="0 0 256 256"><path d="M222,128a6,6,0,0,1-6,6H54.49l61.75,61.76a6,6,0,1,1-8.48,8.48l-72-72a6,6,0,0,1,0-8.48l72-72a6,6,0,0,1,8.48,8.48L54.49,122H216A6,6,0,0,1,222,128Z"/></symbol><symbol id="i-x" viewBox="0 0 256 256"><path d="M204.24,195.76a6,6,0,1,1-8.48,8.48L128,136.49,60.24,204.24a6,6,0,0,1-8.48-8.48L119.51,128,51.76,60.24a6,6,0,0,1,8.48-8.48L128,119.51l67.76-67.75a6,6,0,0,1,8.48,8.48L136.49,128Z"/></symbol><symbol id="i-check" viewBox="0 0 256 256"><path d="M228.24,76.24l-128,128a6,6,0,0,1-8.48,0l-56-56a6,6,0,0,1,8.48-8.48L96,191.51,219.76,67.76a6,6,0,0,1,8.48,8.48Z"/></symbol><symbol id="i-whatsapp-logo" viewBox="0 0 256 256"><path d="M186.68,146.63l-32-16a6,6,0,0,0-6,.38L133,141.46A42.49,42.49,0,0,1,114.54,123L125,107.33a6,6,0,0,0,.38-6l-16-32A6,6,0,0,0,104,66a38,38,0,0,0-38,38,86.1,86.1,0,0,0,86,86,38,38,0,0,0,38-38A6,6,0,0,0,186.68,146.63ZM152,178a74.09,74.09,0,0,1-74-74,26,26,0,0,1,22.42-25.75l12.66,25.32-10.39,15.58a6,6,0,0,0-.54,5.63,54.43,54.43,0,0,0,29.07,29.07,6,6,0,0,0,5.63-.54l15.58-10.39,25.32,12.66A26,26,0,0,1,152,178ZM128,26A102,102,0,0,0,38.35,176.69L26.73,211.56a14,14,0,0,0,17.71,17.71l34.87-11.62A102,102,0,1,0,128,26Zm0,192a90,90,0,0,1-45.06-12.08,6.09,6.09,0,0,0-3-.81,6.2,6.2,0,0,0-1.9.31L40.65,217.88a2,2,0,0,1-2.53-2.53L50.58,178a6,6,0,0,0-.5-4.91A90,90,0,1,1,128,218Z"/></symbol></svg>
+<div class="page">
+
+  <!-- 1. Hero -->
+  <section class="hero">
+    <header class="topbar">
+      <img class="logo" src="assets/logo-white.png" alt="CEO Business School" width="62" height="40">
+      <span class="pill-free">مجانًا</span>
+    </header>
+    <div class="hero-text">
+      <span class="badge">بمناسبة بداية 2027</span>
+      <h1>ابدأ 2027 <span>كقائد</span>، لا كمدير فقط</h1>
+      <p class="hero-sub">ماستر كلاس تفاعلي مجاني في القيادة مع د. هاني عيد عبد المجيد</p>
+      <div class="info-row">
+        <span><svg class="ic ico" aria-hidden="true" focusable="false"><use href="#i-calendar-blank"/></svg><span data-cfg="date"></span></span>
+        <span><svg class="ic ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span data-cfg="time"></span></span>
+        <span><svg class="ic ico" aria-hidden="true" focusable="false"><use href="#i-laptop"/></svg>أونلاين</span>
+      </div>
+      <button type="button" class="btn btn-gold" data-open-modal>احجز مقعدك المجاني</button>
+    </div>
+    <div class="hero-media">
+      <div class="glow hero-glow"></div>
+      <picture>
+        <source media="(min-width: 768px)" srcset="assets/hero-desktop.jpg" width="1600" height="900">
+        <img src="assets/hero-mobile.jpg" alt="د. هاني عيد عبد المجيد أمام رقعة شطرنج ذهبية" width="900" height="1125" fetchpriority="high" decoding="async">
+      </picture>
+      <div class="hero-edge t"></div>
+      <div class="hero-edge l"></div>
+      <div class="hero-edge r"></div>
+      <div class="hero-edge b"></div>
+    </div>
+  </section>
+
+  <main>
+  <!-- 2. About -->
+  <section class="about">
+    <div class="glow glow-blue"></div>
+    <div class="wrap about-grid" data-reveal>
+      <h2 class="h2">ماستر كلاس مجاني… وليس جلسة تعريفية</h2>
+      <div class="about-body">
+        <p>ماستر كلاس عملي فيه دراسة حالة إدارية حقيقية، وتمارين وأسئلة تتفاعل فيها مباشرة. هدفه أن تخرج بطريقة جديدة في قيادة فريقك مع بداية 2027.</p>
+        <button type="button" class="btn btn-outline" data-open-modal>احجز مقعدك</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. What you'll get -->
+  <section class="get">
+    <div class="glow glow-blue"></div>
+    <div class="wrap">
+      <h2 class="h2" data-reveal>ماذا ستأخذ من الماستر كلاس؟</h2>
+      <div class="cards">
+        <article class="card" data-reveal>
+          <img src="assets/card-1.jpg" alt="" loading="lazy" decoding="async" width="800" height="600">
+          <h3>الفرق الحقيقي بين المدير التقليدي والقائد الفعّال</h3>
+          <span class="idx">01</span>
+        </article>
+        <article class="card" data-reveal>
+          <img src="assets/card-2.jpg" alt="" loading="lazy" decoding="async" width="800" height="600">
+          <h3>المهارات القيادية المطلوبة في بيئة العمل اليوم</h3>
+          <span class="idx">02</span>
+        </article>
+        <article class="card" data-reveal>
+          <img src="assets/card-3.jpg" alt="" loading="lazy" decoding="async" width="800" height="600">
+          <h3>تحليل دراسة حالة إدارية واتخاذ قرارات بشأنها</h3>
+          <span class="idx">03</span>
+        </article>
+        <article class="card" data-reveal>
+          <img src="assets/card-4.jpg" alt="" loading="lazy" decoding="async" width="800" height="600">
+          <h3>كيف تقيّم أداء فريقك بما يتجاوز مؤشرات الأداء التقليدية</h3>
+          <span class="idx">04</span>
+        </article>
+        <article class="card" data-reveal>
+          <img src="assets/card-5.jpg" alt="" loading="lazy" decoding="async" width="800" height="600">
+          <h3>تمارين وأسئلة تفاعلية تشارك فيها مباشرة</h3>
+          <span class="idx">05</span>
+        </article>
+        <button type="button" class="card-cta" data-reveal data-open-modal>
+          <span class="t">احجز مقعدك المجاني الآن</span>
+          <span class="a" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-arrow-left"/></svg></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Who is it for -->
+  <section class="who">
+    <div class="wrap who-grid" data-reveal>
+      <div>
+        <h2 class="h2">لمن هذا الماستر كلاس؟</h2>
+        <p>لكل من يقود فريقًا اليوم، أو يستعد ليقوده غدًا.</p>
+      </div>
+      <ul class="chips">
+        <li>قادة الفرق والمشرفون</li>
+        <li>الإدارة الوسطى</li>
+        <li>المرشحون للترقي</li>
+        <li>رؤساء الأقسام</li>
+        <li>مديرو العمليات</li>
+        <li>مديرو المشاريع</li>
+        <li>مديرو الموارد البشرية وتطوير المواهب</li>
+        <li>أصحاب الأعمال ورواد الأعمال</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5. Speaker -->
+  <section class="speaker">
+    <div class="glow glow-blue"></div>
+    <div class="wrap speaker-grid">
+      <div data-reveal>
+        <h2>المحاضر: د. هاني عيد عبد المجيد</h2>
+        <p class="role">مدير مصنع واستشاري الجودة والتميّز التشغيلي</p>
+        <p class="bio">يدير مصنع Allmed Middle East، ويشرف على الإنتاج والموارد والامتثال التنظيمي ونظم الجودة والتحسين المستمر. يدرّس الإدارة والجودة والتحليل الإحصائي والقيادة منذ 2010، ويربط بين التحليل الإحصائي وLean Six Sigma والإدارة الاستراتيجية لتحسين الأداء وصنع القرار.</p>
+      </div>
+      <div class="stats">
+        <div class="stat" data-reveal><div class="n">+20 سنة</div><div class="l">خبرة في الصناعات الدوائية والأجهزة الطبية</div></div>
+        <div class="stat" data-reveal><div class="n">+2,000 رسالة</div><div class="l">إشراف على رسائل ماجستير ودكتوراه مهنية</div></div>
+        <div class="stat" data-reveal><div class="n">دكتوراه مهنية</div><div class="l">في تحليل البيانات، جامعة القاهرة</div></div>
+        <div class="stat" data-reveal><div class="n">منذ 2010</div><div class="l">في تدريس القيادة والإدارة</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Closing CTA -->
+  <section class="closing">
+    <div class="closing-text" data-reveal>
+      <h2>2027 تبدأ بقرار</h2>
+      <p class="line">فريقك ينتظر قائدًا هذا العام.</p>
+      <p class="when"><svg class="ic ico" aria-hidden="true" focusable="false"><use href="#i-calendar-blank"/></svg><span data-cfg="dateShort"></span> · <span data-cfg="time"></span></p>
+      <button type="button" class="btn btn-gold" data-open-modal>احجز مقعدك المجاني</button>
+    </div>
+    <div class="closing-media">
+      <div class="glow"></div>
+      <img src="assets/closing.jpg" alt="" loading="lazy" decoding="async" width="1600" height="711">
+    </div>
+  </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-box">
+      <div class="footer-col a">
+        <img class="logo" src="assets/logo-white.png" alt="CEO Business School" loading="lazy" width="62" height="40">
+        <p dir="ltr">© 2026 CEO Business School</p>
+      </div>
+      <div class="footer-col b">
+        <a class="wa-link" id="wa-link" href="https://wa.me/201041091902" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg><span>واتساب:</span><span dir="ltr">+20 104 109 1902</span></a>
+        <p>بياناتك تُستخدم فقط للتواصل بخصوص هذه المحاضرة.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile sticky bar (<768px) -->
+  <div class="sticky">
+    <button type="button" class="sticky-btn" data-open-modal>احجز مقعدك المجاني</button>
+  </div>
+
+  <!-- Registration modal -->
+  <div class="modal" id="mc-modal" hidden>
+    <div class="panel" role="dialog" aria-modal="true" aria-labelledby="mc-modal-title">
+      <button type="button" class="close-x" aria-label="إغلاق" data-close-modal><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
+
+      <form class="form" id="mc-form" novalidate>
+        <div class="form-head">
+          <h2 id="mc-modal-title">احجز مقعدك المجاني</h2>
+          <p>املأ بياناتك، وسيصلك لينك المحاضرة على الإيميل أو الواتساب.</p>
+        </div>
+        <div class="field">
+          <label for="mc-name">الاسم بالكامل</label>
+          <input class="input" id="mc-name" name="name" type="text" autocomplete="name" required aria-describedby="err-name">
+          <div class="err" id="err-name" role="alert"></div>
+        </div>
+        <div class="field">
+          <label for="mc-phone">رقم الجوال (واتساب)</label>
+          <div class="phone-row" dir="ltr">
+            <select class="select" id="mc-code" name="code" aria-label="مفتاح الدولة">
+              <option value="+966" selected>السعودية +966</option>
+              <option value="+971">الإمارات +971</option>
+              <option value="+965">الكويت +965</option>
+              <option value="+974">قطر +974</option>
+              <option value="+973">البحرين +973</option>
+              <option value="+968">عُمان +968</option>
+              <option value="+20">مصر +20</option>
+            </select>
+            <input class="input ltr" id="mc-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" dir="ltr" placeholder="5XXXXXXXX" required aria-describedby="err-phone">
+          </div>
+          <div class="err" id="err-phone" role="alert"></div>
+        </div>
+        <div class="field">
+          <label for="mc-email">البريد الإلكتروني</label>
+          <input class="input ltr" id="mc-email" name="email" type="email" inputmode="email" autocomplete="email" required dir="ltr" aria-describedby="err-email">
+          <div class="err" id="err-email" role="alert"></div>
+        </div>
+        <div class="field">
+          <label class="consent" for="mc-consent">
+            <input id="mc-consent" name="consent" type="checkbox" required aria-describedby="err-consent">
+            <span>أوافق على التواصل معي عبر الإيميل والواتساب بخصوص هذه المحاضرة.</span>
+          </label>
+          <div class="err" id="err-consent" role="alert"></div>
+        </div>
+        <button type="submit" class="submit" id="mc-submit">احجز في المحاضرة المجانية</button>
+        <p class="free-note">الحضور مجاني بالكامل</p>
+      </form>
+
+      <div class="success" id="mc-success" hidden>
+        <div class="ok-circle" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg></div>
+        <h2 id="mc-success-title" tabindex="-1">تم حجز مقعدك</h2>
+        <p>أرسلنا تفاصيل المحاضرة إلى بريدك الإلكتروني.</p>
+        <div class="when-box">
+          <span><svg class="ic ico" aria-hidden="true" focusable="false"><use href="#i-calendar-blank"/></svg><span data-cfg="date"></span></span>
+          <span><svg class="ic ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span data-cfg="time"></span></span>
+        </div>
+        <p>انتظر لينك المحاضرة على الإيميل أو الواتساب.</p>
+        <a class="wa-btn" id="wa-confirm" href="https://wa.me/201041091902" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg>أكّد حضورك عبر واتساب</a>
+        <button type="button" class="text-btn" data-close-modal>إغلاق</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== EDIT HERE: one place for date, time, WhatsApp and form endpoint =====
+  var CONFIG = {
+    DATE_TEXT: "الاثنين 14 ديسمبر 2026",
+    TIME_TEXT: "7:00 مساءً بتوقيت السعودية · 6:00 مساءً بتوقيت مصر",
+    WHATSAPP_NUMBER: "201041091902",
+    FORM_ENDPOINT: "PASTE_URL_HERE"
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var all = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  // ----- Render date / time from CONFIG -----
+  var dateShort = CONFIG.DATE_TEXT.replace(/\s*\d{4}\s*$/, '');
+  var cfgText = { date: CONFIG.DATE_TEXT, time: CONFIG.TIME_TEXT, dateShort: dateShort };
+  all('[data-cfg]').forEach(function (el) { el.textContent = cfgText[el.getAttribute('data-cfg')] || ''; });
+  var waBase = 'https://wa.me/' + CONFIG.WHATSAPP_NUMBER;
+  $('wa-link').href = waBase;
+  $('wa-confirm').href = waBase;
+
+  // ----- Modal -----
+  var modal = $('mc-modal'), panel = modal.querySelector('.panel');
+  var form = $('mc-form'), success = $('mc-success'), submitBtn = $('mc-submit');
+  var fName = $('mc-name'), fCode = $('mc-code'), fPhone = $('mc-phone'), fEmail = $('mc-email'), fConsent = $('mc-consent');
+  var lastFocus = null, submitting = false;
+  var SUBMIT_LABEL = submitBtn.textContent, SUBMITTING_LABEL = 'جارٍ الحجز…';
+
+  function isOpen() { return !modal.hidden; }
+  function openModal(e) {
+    lastFocus = (e && e.currentTarget) || document.activeElement;
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    (success.hidden ? fName : $('mc-success-title')).focus();
+  }
+  function closeModal() {
+    if (!isOpen()) return;
+    modal.hidden = true;
+    document.body.classList.remove('modal-open');
+    if (lastFocus && lastFocus.focus && lastFocus.offsetParent !== null) lastFocus.focus();
+  }
+  all('[data-open-modal]').forEach(function (b) { b.addEventListener('click', openModal); });
+  all('[data-close-modal]').forEach(function (b) { b.addEventListener('click', closeModal); });
+  modal.addEventListener('mousedown', function (e) { modal._downOnBackdrop = e.target === modal; });
+  modal.addEventListener('click', function (e) { if (e.target === modal && modal._downOnBackdrop !== false) closeModal(); });
+  document.addEventListener('keydown', function (e) {
+    if (!isOpen()) return;
+    if (e.key === 'Escape') { closeModal(); return; }
+    if (e.key !== 'Tab') return;
+    // keep keyboard focus inside the dialog
+    var f = all('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])', panel).filter(function (el) {
+      return !el.disabled && el.offsetParent !== null;
+    });
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+  });
+
+  // ----- Validation -----
+  var fields = {
+    name: { el: fName, err: $('err-name') },
+    phone: { el: fPhone, err: $('err-phone') },
+    email: { el: fEmail, err: $('err-email') },
+    consent: { el: fConsent, err: $('err-consent') }
+  };
+  function setError(key, msg) {
+    fields[key].err.textContent = msg || '';
+    if (msg) fields[key].el.setAttribute('aria-invalid', 'true');
+    else fields[key].el.removeAttribute('aria-invalid');
+  }
+  fName.addEventListener('input', function () { setError('name'); });
+  fPhone.addEventListener('input', function () { setError('phone'); });
+  fCode.addEventListener('change', function () { setError('phone'); });
+  fEmail.addEventListener('input', function () { setError('email'); });
+  fConsent.addEventListener('change', function () { setError('consent'); });
+
+  function cleanPhone(v) { return String(v).replace(/[\s\-()]/g, '').replace(/^0+/, ''); }
+  function track() {
+    try { if (typeof window.fbq === 'function') window.fbq('track', 'Lead'); } catch (err) {}
+    try { if (typeof window.snaptr === 'function') window.snaptr('track', 'SIGN_UP'); } catch (err) {}
+  }
+  function post(body) {
+    var url = CONFIG.FORM_ENDPOINT;
+    if (!url || url === 'PASTE_URL_HERE' || typeof fetch !== 'function') return Promise.resolve();
+    var opts = { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body, keepalive: true };
+    var timer;
+    if (typeof AbortController === 'function') {
+      var ac = new AbortController(); opts.signal = ac.signal;
+      timer = setTimeout(function () { ac.abort(); }, 10000);
+    }
+    return fetch(url, opts).catch(function () {}).then(function () { clearTimeout(timer); });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (submitting) return;
+    var name = fName.value.trim(), email = fEmail.value.trim(), phone = cleanPhone(fPhone.value);
+    var errors = {};
+    if (name.length < 3) errors.name = 'اكتب اسمك بالكامل.';
+    if (!/^\d{7,12}$/.test(phone)) errors.phone = 'اكتب رقم جوال صحيح.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) errors.email = 'اكتب بريدًا إلكترونيًا صحيحًا.';
+    if (!fConsent.checked) errors.consent = 'من فضلك وافق على التواصل معك بخصوص المحاضرة.';
+    Object.keys(fields).forEach(function (k) { setError(k, errors[k]); });
+    var bad = Object.keys(fields).filter(function (k) { return errors[k]; });
+    if (bad.length) { fields[bad[0]].el.focus(); return; }
+
+    submitting = true; submitBtn.disabled = true; submitBtn.textContent = SUBMITTING_LABEL;
+    var q = new URLSearchParams(location.search);
+    var body = new URLSearchParams({
+      name: name, phone: fCode.value + phone, email: email,
+      utm_source: q.get('utm_source') || '', utm_campaign: q.get('utm_campaign') || ''
+    }).toString();
+
+    post(body).then(function () {
+      track();
+      var msg = 'السلام عليكم، أنا ' + name + '، سجلت في ماستر كلاس القيادة المجاني يوم ' + dateShort + ' وأرغب في تأكيد حضوري.';
+      $('wa-confirm').href = waBase + '?text=' + encodeURIComponent(msg);
+      submitting = false; submitBtn.disabled = false; submitBtn.textContent = SUBMIT_LABEL;
+      form.hidden = true; success.hidden = false;
+      panel.setAttribute('aria-labelledby', 'mc-success-title');
+      panel.scrollTop = 0;
+      $('mc-success-title').focus();
+    });
+  });
+
+  // ----- Fade-up on scroll -----
+  (function () {
+    var els = all('[data-reveal]');
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !('IntersectionObserver' in window)) return;
+    var show = function (el) { el.classList.add('in'); };
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { show(en.target); io.unobserve(en.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    els.forEach(function (el) {
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.92) return; // already in view: leave visible
+      el.classList.add('rv'); io.observe(el);
+    });
+    // Fallback: never leave content invisible
+    var showVisible = function () {
+      els.forEach(function (el) { if (el.classList.contains('rv') && !el.classList.contains('in') && el.getBoundingClientRect().top < window.innerHeight) show(el); });
+    };
+    window.addEventListener('scroll', showVisible, { passive: true });
+    window.addEventListener('resize', showVisible, { passive: true });
+  })();
+})();
+</script>
+</body>
+</html>
