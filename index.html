@@ -444,6 +444,9 @@ body.modal-open .sticky{display:none}
     TIME_TEXT: "7:00 مساءً بتوقيت السعودية · 6:00 مساءً بتوقيت مصر",
     WHATSAPP_NUMBER: "201041091902",
     FORM_ENDPOINT: "https://zkzlkjjbdnpjehehkgkb.supabase.co/functions/v1/register",
+    // Second, independent copy of every registration (a Google Sheet web-app URL ending in /exec).
+    // Empty string = no second copy.
+    BACKUP_ENDPOINT: "",
     // Records each step a visitor takes (which sections they read, where they stop). Empty string turns it off.
     TRACK_ENDPOINT: "https://zkzlkjjbdnpjehehkgkb.supabase.co/functions/v1/track"
   };
@@ -592,42 +595,50 @@ body.modal-open .sticky{display:none}
     logStep('page_leave', 'scrolled_' + maxScroll + (isOpen() ? (success.hidden ? '_form_open' : '_success_open') : ''));
   });
 
-  // ----- Delivery: every registration is kept on the device until the server has received it -----
-  var QUEUE_KEY = 'mc_pending', flushing = null;
-  function endpointReady() { var u = CONFIG.FORM_ENDPOINT; return !!u && u !== 'PASTE_URL_HERE' && typeof fetch === 'function'; }
-  function getQueue() { var q = store.get(QUEUE_KEY); return Array.isArray(q) ? q : []; }
-  function enqueue(lead) { var q = getQueue(); q.push(lead); store.set(QUEUE_KEY, q.slice(-20)); }
-  function dequeue(id) { store.set(QUEUE_KEY, getQueue().filter(function (l) { return l.lead_id !== id; })); }
-  function send(lead) {
-    var opts = { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(lead).toString(), keepalive: true };
-    var timer;
-    if (typeof AbortController === 'function') {
-      var ac = new AbortController(); opts.signal = ac.signal;
-      timer = setTimeout(function () { ac.abort(); }, 10000);
+  // ----- Delivery: every registration is kept on the device until each destination has received it -----
+  // Main copy: FORM_ENDPOINT. Second copy: BACKUP_ENDPOINT, when set. Each has its own queue,
+  // so one being down never blocks the other and never loses its own copy.
+  function makeQueue(key, url, confirm) {
+    var busy = null, retries = 0;
+    function ready() { return !!url && url !== 'PASTE_URL_HERE' && typeof fetch === 'function'; }
+    function get() { var q = store.get(key); return Array.isArray(q) ? q : []; }
+    function drop(id) { store.set(key, get().filter(function (l) { return l.lead_id !== id; })); }
+    function send(lead) {
+      var opts = { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(lead).toString(), keepalive: true };
+      if (!confirm) opts.mode = 'no-cors';
+      var timer;
+      if (typeof AbortController === 'function') {
+        var ac = new AbortController(); opts.signal = ac.signal;
+        timer = setTimeout(function () { ac.abort(); }, 10000);
+      }
+      // confirm = true: delivered only when the server says it saved the row (a 400 means it rejected the
+      // data as invalid, so retrying can never succeed). confirm = false: the reply cannot be read, so
+      // reaching the server counts as delivered.
+      return fetch(url, opts).then(function (r) { return confirm ? (r.ok || r.status === 400) : true; }, function () { return false; })
+        .then(function (ok) { clearTimeout(timer); return ok; });
     }
-    // Delivered only when the server confirms it saved the row. A 400 means the server rejected the
-    // data as invalid, so retrying can never succeed and the entry is dropped from the queue.
-    return fetch(CONFIG.FORM_ENDPOINT, opts).then(function (r) { return r.ok || r.status === 400; }, function () { return false; })
-      .then(function (ok) { clearTimeout(timer); return ok; });
+    // While the page stays open, try again every 15s (up to 8 times) if something is still waiting.
+    function done() { busy = null; if (ready() && get().length && retries < 8) { retries++; setTimeout(flush, 15000); } }
+    // A failed entry stays queued and is retried on the next visit or when back online. The server ignores
+    // a lead_id it already has, so a retry can never create a duplicate row.
+    function flush() {
+      if (busy) return busy.then(flush);
+      if (!ready()) return Promise.resolve();
+      busy = get().reduce(function (p, lead) {
+        return p.then(function () { return send(lead); }).then(function (ok) { if (ok) drop(lead.lead_id); });
+      }, Promise.resolve()).then(done, done);
+      return busy;
+    }
+    return {
+      add: function (lead) { if (!ready()) return; var q = get(); q.push(lead); store.set(key, q.slice(-20)); },
+      flush: flush
+    };
   }
-  // Sends everything still waiting; a failed one stays queued and is retried on the next visit or when back online.
-  // The server ignores a lead_id it already has, so a retry can never create a duplicate row.
-  function flush() {
-    if (flushing) return flushing.then(flush);
-    if (!endpointReady()) return Promise.resolve();
-    flushing = getQueue().reduce(function (p, lead) {
-      return p.then(function () { return send(lead); }).then(function (ok) { if (ok) dequeue(lead.lead_id); });
-    }, Promise.resolve()).then(done, done);
-    return flushing;
-  }
-  // While the page stays open, try again every 15s (up to 8 times) if something is still waiting.
-  var retries = 0;
-  function done() {
-    flushing = null;
-    if (getQueue().length && retries < 8) { retries++; setTimeout(flush, 15000); }
-  }
-  window.addEventListener('online', flush);
-  flush();
+  var mainQueue = makeQueue('mc_pending', CONFIG.FORM_ENDPOINT, true);
+  var backupQueue = makeQueue('mc_backup_pending', CONFIG.BACKUP_ENDPOINT, false);
+  function flushAll() { backupQueue.flush(); return mainQueue.flush(); }
+  window.addEventListener('online', flushAll);
+  flushAll();
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -649,10 +660,10 @@ body.modal-open .sticky{display:none}
       click_id: tracking.click_id || '', referrer: tracking.referrer || '',
       page: location.origin + location.pathname, submitted_at: new Date().toISOString()
     };
-    enqueue(lead);
+    mainQueue.add(lead); backupQueue.add(lead);
     lastLeadId = lead.lead_id; store.set('mc_lead', lastLeadId);
 
-    flush().then(function () {
+    flushAll().then(function () {
       firePixels();
       logStep('registered');
       var msg = 'السلام عليكم، أنا ' + name + '، سجلت في ماستر كلاس القيادة المجاني يوم ' + dateShort + ' وأرغب في تأكيد حضوري.';
