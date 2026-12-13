@@ -3,8 +3,11 @@
  * Google Apps Script bound to a Google Sheet.
  *
  * What it does on every registration from the landing page:
- *   1. Saves a row in the sheet (name, phone, email, UTM source/campaign).
+ *   1. Saves a row in the sheet (name, phone, email, and which ad the person came from).
  *   2. Sends a confirmation email with the date and time to the registrant.
+ *
+ * Nothing is dropped: the row is saved even when the email cannot be sent, and the last
+ * columns say what happened. Run resendFailedEmails() to retry the ones that did not go out.
  *
  * Keep DATE_TEXT / TIME_TEXT identical to CONFIG in index.html.
  */
@@ -16,41 +19,41 @@ var SETTINGS = {
   SHEET_NAME: 'Registrations'
 };
 
-var HEADERS = ['التاريخ', 'الاسم', 'الجوال', 'البريد الإلكتروني', 'utm_source', 'utm_campaign', 'إيميل التأكيد'];
+var HEADERS = ['التاريخ', 'الاسم', 'الجوال', 'البريد الإلكتروني',
+  'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
+  'click_id', 'referrer', 'الصفحة', 'إيميل التأكيد', 'lead_id'];
+var COL = { EMAIL: 4, STATUS: 13, LEAD_ID: 14 };
+var STATUS = { SENT: 'تم الإرسال', DUP: 'مكرر - لم يُرسل', QUOTA: 'لم يُرسل - انتهى الحد اليومي', FAIL: 'فشل: ' };
 
 function doPost(e) {
   var p = (e && e.parameter) || {};
   var name = clean_(p.name, 120);
   var phone = clean_(p.phone, 20).replace(/[^\d+]/g, '');
   var email = clean_(p.email, 160).toLowerCase();
-  var utmSource = clean_(p.utm_source, 100);
-  var utmCampaign = clean_(p.utm_campaign, 100);
+  var leadId = clean_(p.lead_id, 64);
 
   if (name.length < 3 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !/^\+\d{8,15}$/.test(phone)) {
     return json_({ ok: false, error: 'invalid' });
   }
 
   var lock = LockService.getScriptLock();
-  lock.waitLock(20000);
+  lock.waitLock(25000);
   try {
     var sheet = getSheet_();
-    var alreadyRegistered = emailExists_(sheet, email);
 
-    var status;
-    if (alreadyRegistered) {
-      status = 'مكرر - لم يُرسل';
-    } else if (MailApp.getRemainingDailyQuota() < 1) {
-      status = 'لم يُرسل - انتهى الحد اليومي';
-    } else {
-      try {
-        sendConfirmation_(name, email);
-        status = 'تم الإرسال';
-      } catch (err) {
-        status = 'فشل: ' + String(err).slice(0, 120);
-      }
-    }
+    // The page re-sends a registration until it gets through; the same lead_id is saved only once.
+    if (leadId && columnHas_(sheet, COL.LEAD_ID, leadId)) return json_({ ok: true, duplicate: true });
 
-    sheet.appendRow([new Date(), safe_(name), "'" + phone, safe_(email), safe_(utmSource), safe_(utmCampaign), status]);
+    // Save the row first so the data is safe whatever happens to the email.
+    var status = columnHas_(sheet, COL.EMAIL, email) ? STATUS.DUP : '';
+    sheet.appendRow([new Date(), safe_(name), "'" + phone, safe_(email),
+      safe_(clean_(p.utm_source, 100)), safe_(clean_(p.utm_medium, 100)), safe_(clean_(p.utm_campaign, 100)),
+      safe_(clean_(p.utm_content, 100)), safe_(clean_(p.utm_term, 100)),
+      safe_(clean_(p.click_id, 200)), safe_(clean_(p.referrer, 200)), safe_(clean_(p.page, 200)),
+      status || 'جارٍ الإرسال', safe_(leadId)]);
+    var row = sheet.getLastRow();
+
+    if (!status) sheet.getRange(row, COL.STATUS).setValue(trySend_(name, email));
   } finally {
     lock.releaseLock();
   }
@@ -72,6 +75,26 @@ function sendTestEmail() {
   sendConfirmation_('اسم تجريبي', Session.getActiveUser().getEmail());
 }
 
+/** Run from the editor to retry every confirmation email that did not go out (daily limit or error). */
+function resendFailedEmails() {
+  var sheet = getSheet_(), last = sheet.getLastRow();
+  if (last < 2) return;
+  var rows = sheet.getRange(2, 1, last - 1, HEADERS.length).getValues();
+  for (var i = 0; i < rows.length; i++) {
+    var st = String(rows[i][COL.STATUS - 1]);
+    if (st === STATUS.SENT || st === STATUS.DUP) continue;
+    var result = trySend_(String(rows[i][1]), String(rows[i][COL.EMAIL - 1]).trim());
+    sheet.getRange(i + 2, COL.STATUS).setValue(result);
+    if (result === STATUS.QUOTA) return;
+  }
+}
+
+function trySend_(name, email) {
+  if (MailApp.getRemainingDailyQuota() < 1) return STATUS.QUOTA;
+  try { sendConfirmation_(name, email); return STATUS.SENT; }
+  catch (err) { return STATUS.FAIL + String(err).slice(0, 120); }
+}
+
 function getSheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName(SETTINGS.SHEET_NAME) || ss.insertSheet(SETTINGS.SHEET_NAME);
@@ -84,12 +107,13 @@ function getSheet_() {
   return sheet;
 }
 
-function emailExists_(sheet, email) {
+function columnHas_(sheet, col, value) {
   var last = sheet.getLastRow();
   if (last < 2) return false;
-  var values = sheet.getRange(2, 4, last - 1, 1).getValues();
+  var values = sheet.getRange(2, col, last - 1, 1).getValues();
+  var v = String(value).toLowerCase();
   for (var i = 0; i < values.length; i++) {
-    if (String(values[i][0]).toLowerCase().trim() === email) return true;
+    if (String(values[i][0]).toLowerCase().trim() === v) return true;
   }
   return false;
 }

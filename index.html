@@ -523,17 +523,60 @@ body.modal-open .sticky{display:none}
     try { if (typeof window.fbq === 'function') window.fbq('track', 'Lead'); } catch (err) {}
     try { if (typeof window.snaptr === 'function') window.snaptr('track', 'SIGN_UP'); } catch (err) {}
   }
-  function post(body) {
-    var url = CONFIG.FORM_ENDPOINT;
-    if (!url || url === 'PASTE_URL_HERE' || typeof fetch !== 'function') return Promise.resolve();
-    var opts = { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body, keepalive: true };
+  // ----- Tracking: remember which ad brought the visitor (first visit wins if they come back without UTM) -----
+  var store = {
+    get: function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (err) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (err) {} }
+  };
+  var tracking = (function () {
+    var q = new URLSearchParams(location.search), t = {}, has = false;
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(function (k) {
+      t[k] = (q.get(k) || '').slice(0, 100); if (t[k]) has = true;
+    });
+    t.click_id = (q.get('ScCid') || q.get('fbclid') || q.get('gclid') || q.get('ttclid') || '').slice(0, 200);
+    t.referrer = (document.referrer || '').slice(0, 200);
+    if (has || t.click_id) { store.set('mc_track', t); return t; }
+    return store.get('mc_track') || t;
+  })();
+
+  // ----- Delivery: every registration is kept on the device until the server has received it -----
+  var QUEUE_KEY = 'mc_pending', flushing = null;
+  function endpointReady() { var u = CONFIG.FORM_ENDPOINT; return !!u && u !== 'PASTE_URL_HERE' && typeof fetch === 'function'; }
+  function getQueue() { var q = store.get(QUEUE_KEY); return Array.isArray(q) ? q : []; }
+  function enqueue(lead) { var q = getQueue(); q.push(lead); store.set(QUEUE_KEY, q.slice(-20)); }
+  function dequeue(id) { store.set(QUEUE_KEY, getQueue().filter(function (l) { return l.lead_id !== id; })); }
+  function send(lead) {
+    var opts = { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(lead).toString(), keepalive: true };
     var timer;
     if (typeof AbortController === 'function') {
       var ac = new AbortController(); opts.signal = ac.signal;
       timer = setTimeout(function () { ac.abort(); }, 10000);
     }
-    return fetch(url, opts).catch(function () {}).then(function () { clearTimeout(timer); });
+    return fetch(CONFIG.FORM_ENDPOINT, opts).then(function () { return true; }, function () { return false; })
+      .then(function (ok) { clearTimeout(timer); return ok; });
   }
+  // Sends everything still waiting; a failed one stays queued and is retried on the next visit or when back online.
+  // The server ignores a lead_id it already has, so a retry can never create a duplicate row.
+  function flush() {
+    if (flushing) return flushing.then(flush);
+    if (!endpointReady()) return Promise.resolve();
+    flushing = getQueue().reduce(function (p, lead) {
+      return p.then(function () { return send(lead); }).then(function (ok) { if (ok) dequeue(lead.lead_id); });
+    }, Promise.resolve()).then(done, done);
+    return flushing;
+  }
+  // While the page stays open, try again every 15s (up to 8 times) if something is still waiting.
+  var retries = 0;
+  function done() {
+    flushing = null;
+    if (getQueue().length && retries < 8) { retries++; setTimeout(flush, 15000); }
+  }
+  function newId() {
+    try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (err) {}
+    return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+  }
+  window.addEventListener('online', flush);
+  flush();
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -549,13 +592,16 @@ body.modal-open .sticky{display:none}
     if (bad.length) { fields[bad[0]].el.focus(); return; }
 
     submitting = true; submitBtn.disabled = true; submitBtn.textContent = SUBMITTING_LABEL;
-    var q = new URLSearchParams(location.search);
-    var body = new URLSearchParams({
-      name: name, phone: fCode.value + phone, email: email,
-      utm_source: q.get('utm_source') || '', utm_campaign: q.get('utm_campaign') || ''
-    }).toString();
+    var lead = {
+      lead_id: newId(), name: name, phone: fCode.value + phone, email: email,
+      utm_source: tracking.utm_source || '', utm_medium: tracking.utm_medium || '', utm_campaign: tracking.utm_campaign || '',
+      utm_content: tracking.utm_content || '', utm_term: tracking.utm_term || '',
+      click_id: tracking.click_id || '', referrer: tracking.referrer || '',
+      page: location.origin + location.pathname, submitted_at: new Date().toISOString()
+    };
+    enqueue(lead);
 
-    post(body).then(function () {
+    flush().then(function () {
       track();
       var msg = 'السلام عليكم، أنا ' + name + '، سجلت في ماستر كلاس القيادة المجاني يوم ' + dateShort + ' وأرغب في تأكيد حضوري.';
       $('wa-confirm').href = waBase + '?text=' + encodeURIComponent(msg);
