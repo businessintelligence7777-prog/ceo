@@ -197,10 +197,6 @@ body.modal-open .sticky{display:none}
 .wa-btn:hover{background:#3be07a;color:#06281a}
 .wa-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .wa-btn .ic{font-size:26px;margin-inline-end:10px}
-.cal-btn{width:100%;border:1px solid var(--gold);color:var(--gold);border-radius:14px;font-size:16px;font-weight:600;min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 16px;transition:background .2s,color .2s}
-.cal-btn:hover{background:var(--gold);color:var(--bg)}
-.cal-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.cal-btn .ic{font-size:20px}
 .text-btn{background:transparent;border:0;color:var(--muted);font-size:14px;min-height:44px;padding:0 20px;cursor:pointer;text-decoration:underline}
 .text-btn:hover{color:#fff}
 .text-btn:focus-visible{outline:2px solid var(--gold)}
@@ -430,9 +426,8 @@ body.modal-open .sticky{display:none}
           <span><svg class="ic ico" aria-hidden="true" focusable="false"><use href="#i-calendar-blank"/></svg><span data-cfg="date"></span></span>
           <span><svg class="ic ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span data-cfg="time"></span></span>
         </div>
-        <p>سيصلك لينك المحاضرة على الواتساب.</p>
+        <p>بقيت خطوة واحدة: اضغط الزر وأرسل الرسالة الجاهزة، ليصلك لينك المحاضرة على الواتساب.</p>
         <a class="wa-btn" id="wa-confirm" href="https://wa.me/201041091902" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg>أكّد حضورك عبر واتساب</a>
-        <a class="cal-btn" id="cal-link" href="#" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-calendar-blank"/></svg>احفظ الموعد في التقويم</a>
         <button type="button" class="text-btn" data-close-modal>إغلاق</button>
       </div>
     </div>
@@ -447,13 +442,10 @@ body.modal-open .sticky{display:none}
   var CONFIG = {
     DATE_TEXT: "الاثنين 14 ديسمبر 2026",
     TIME_TEXT: "7:00 مساءً بتوقيت السعودية · 6:00 مساءً بتوقيت مصر",
-    // Start of the session in UTC (7:00 PM Saudi = 16:00 UTC). Used only by the "save to calendar" button;
-    // keep it in step with DATE_TEXT / TIME_TEXT.
-    EVENT_START_UTC: "2026-12-14T16:00:00Z",
-    EVENT_DURATION_MIN: 90,
-    EVENT_TITLE: "ماستر كلاس القيادة المجاني | CEO Business School",
     WHATSAPP_NUMBER: "201041091902",
-    FORM_ENDPOINT: "https://zkzlkjjbdnpjehehkgkb.supabase.co/functions/v1/register"
+    FORM_ENDPOINT: "https://zkzlkjjbdnpjehehkgkb.supabase.co/functions/v1/register",
+    // Records each step a visitor takes (which sections they read, where they stop). Empty string turns it off.
+    TRACK_ENDPOINT: "https://zkzlkjjbdnpjehehkgkb.supabase.co/functions/v1/track"
   };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -465,18 +457,12 @@ body.modal-open .sticky{display:none}
   all('[data-cfg]').forEach(function (el) { el.textContent = cfgText[el.getAttribute('data-cfg')] || ''; });
   var waBase = 'https://wa.me/' + CONFIG.WHATSAPP_NUMBER;
   $('wa-confirm').href = waBase;
-  (function () {
-    var start = new Date(CONFIG.EVENT_START_UTC), end = new Date(start.getTime() + CONFIG.EVENT_DURATION_MIN * 60000);
-    var stamp = function (d) { return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
-    $('cal-link').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(CONFIG.EVENT_TITLE) +
-      '&dates=' + stamp(start) + '/' + stamp(end) + '&details=' + encodeURIComponent(CONFIG.TIME_TEXT + ' · أونلاين');
-  })();
 
   // ----- Modal -----
   var modal = $('mc-modal'), panel = modal.querySelector('.panel');
   var form = $('mc-form'), success = $('mc-success'), submitBtn = $('mc-submit');
   var fName = $('mc-name'), fCode = $('mc-code'), fPhone = $('mc-phone'), fConsent = $('mc-consent');
-  var lastFocus = null, submitting = false;
+  var lastFocus = null, submitting = false, formStarted = false;
   var SUBMIT_LABEL = submitBtn.textContent, SUBMITTING_LABEL = 'جارٍ الحجز…';
 
   function isOpen() { return !modal.hidden; }
@@ -488,11 +474,19 @@ body.modal-open .sticky{display:none}
   }
   function closeModal() {
     if (!isOpen()) return;
+    logStep('modal_close', success.hidden ? (formStarted ? 'left_form_after_typing' : 'left_form_empty') : 'after_success');
     modal.hidden = true;
     document.body.classList.remove('modal-open');
     if (lastFocus && lastFocus.focus && lastFocus.offsetParent !== null) lastFocus.focus();
   }
-  all('[data-open-modal]').forEach(function (b) { b.addEventListener('click', openModal); });
+  all('[data-open-modal]').forEach(function (b) {
+    b.addEventListener('click', function (e) {
+      var where = b.classList.contains('sticky-btn') ? 'sticky' : b.classList.contains('card-cta') ? 'cards'
+        : b.closest('.hero') ? 'hero' : b.closest('.about') ? 'about' : b.closest('.closing') ? 'closing' : 'other';
+      logStep('cta_click', where);
+      openModal(e);
+    });
+  });
   all('[data-close-modal]').forEach(function (b) { b.addEventListener('click', closeModal); });
   modal.addEventListener('mousedown', function (e) { modal._downOnBackdrop = e.target === modal; });
   modal.addEventListener('click', function (e) { if (e.target === modal && modal._downOnBackdrop !== false) closeModal(); });
@@ -521,13 +515,14 @@ body.modal-open .sticky{display:none}
     if (msg) fields[key].el.setAttribute('aria-invalid', 'true');
     else fields[key].el.removeAttribute('aria-invalid');
   }
+  form.addEventListener('input', function () { if (!formStarted) { formStarted = true; logStep('form_start'); } });
   fName.addEventListener('input', function () { setError('name'); });
   fPhone.addEventListener('input', function () { setError('phone'); });
   fCode.addEventListener('change', function () { setError('phone'); });
   fConsent.addEventListener('change', function () { setError('consent'); });
 
   function cleanPhone(v) { return String(v).replace(/[\s\-()]/g, '').replace(/^0+/, ''); }
-  function track() {
+  function firePixels() {
     try { if (typeof window.fbq === 'function') window.fbq('track', 'Lead'); } catch (err) {}
     try { if (typeof window.snaptr === 'function') window.snaptr('track', 'SIGN_UP'); } catch (err) {}
   }
@@ -536,6 +531,10 @@ body.modal-open .sticky{display:none}
     get: function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (err) { return null; } },
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (err) {} }
   };
+  function newId() {
+    try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (err) {}
+    return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+  }
   var tracking = (function () {
     var q = new URLSearchParams(location.search), t = {}, has = false;
     ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(function (k) {
@@ -546,6 +545,52 @@ body.modal-open .sticky{display:none}
     if (has || t.click_id) { store.set('mc_track', t); return t; }
     return store.get('mc_track') || t;
   })();
+
+  // ----- Behaviour: one small record per step, so the funnel shows where people stop -----
+  var visitorId = store.get('mc_vid');
+  if (!visitorId) { visitorId = newId(); store.set('mc_vid', visitorId); }
+  var lastLeadId = store.get('mc_lead') || '';
+  var pageOpenedAt = Date.now();
+  var device = window.innerWidth < 768 ? 'mobile' : 'desktop';
+  function logStep(event, detail) {
+    if (!CONFIG.TRACK_ENDPOINT) return;
+    try {
+      var body = new URLSearchParams({
+        visitor_id: visitorId, lead_id: lastLeadId, event: event, detail: detail || '',
+        seconds: String(Math.round((Date.now() - pageOpenedAt) / 1000)),
+        utm_source: tracking.utm_source || '', utm_campaign: tracking.utm_campaign || '', utm_content: tracking.utm_content || '',
+        device: device
+      }).toString();
+      // sendBeacon survives the tab closing or the jump to WhatsApp; fetch is the fallback.
+      if (navigator.sendBeacon && navigator.sendBeacon(CONFIG.TRACK_ENDPOINT, new Blob([body], { type: 'application/x-www-form-urlencoded' }))) return;
+      fetch(CONFIG.TRACK_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body, keepalive: true }).catch(function () {});
+    } catch (err) {}
+  }
+  logStep('page_view');
+  // Which sections were actually read (each counted once, when half of it has been on screen).
+  (function () {
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        logStep('section_seen', en.target.getAttribute('data-track-section')); io.unobserve(en.target);
+      });
+    }, { threshold: 0.5 });
+    [['.about', 'about'], ['.get h2', 'what_you_get'], ['.card-cta', 'cards_end'], ['.who', 'who'], ['.speaker h2', 'speaker'], ['.closing-text', 'closing']].forEach(function (p) {
+      var el = document.querySelector(p[0]); if (!el) return;
+      el.setAttribute('data-track-section', p[1]); io.observe(el);
+    });
+  })();
+  // How far down the page they got, sent once when they leave.
+  var maxScroll = 0, leftLogged = false;
+  window.addEventListener('scroll', function () {
+    var d = document.documentElement, pct = Math.round((window.scrollY + window.innerHeight) / d.scrollHeight * 100);
+    if (pct > maxScroll) maxScroll = Math.min(100, pct);
+  }, { passive: true });
+  window.addEventListener('pagehide', function () {
+    if (leftLogged) return; leftLogged = true;
+    logStep('page_leave', 'scrolled_' + maxScroll + (isOpen() ? (success.hidden ? '_form_open' : '_success_open') : ''));
+  });
 
   // ----- Delivery: every registration is kept on the device until the server has received it -----
   var QUEUE_KEY = 'mc_pending', flushing = null;
@@ -581,10 +626,6 @@ body.modal-open .sticky{display:none}
     flushing = null;
     if (getQueue().length && retries < 8) { retries++; setTimeout(flush, 15000); }
   }
-  function newId() {
-    try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (err) {}
-    return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
-  }
   window.addEventListener('online', flush);
   flush();
 
@@ -598,20 +639,22 @@ body.modal-open .sticky{display:none}
     if (!fConsent.checked) errors.consent = 'من فضلك وافق على التواصل معك بخصوص المحاضرة.';
     Object.keys(fields).forEach(function (k) { setError(k, errors[k]); });
     var bad = Object.keys(fields).filter(function (k) { return errors[k]; });
-    if (bad.length) { fields[bad[0]].el.focus(); return; }
+    if (bad.length) { logStep('form_error', bad.join('+')); fields[bad[0]].el.focus(); return; }
 
     submitting = true; submitBtn.disabled = true; submitBtn.textContent = SUBMITTING_LABEL;
     var lead = {
-      lead_id: newId(), name: name, phone: fCode.value + phone,
+      lead_id: newId(), visitor_id: visitorId, name: name, phone: fCode.value + phone,
       utm_source: tracking.utm_source || '', utm_medium: tracking.utm_medium || '', utm_campaign: tracking.utm_campaign || '',
       utm_content: tracking.utm_content || '', utm_term: tracking.utm_term || '',
       click_id: tracking.click_id || '', referrer: tracking.referrer || '',
       page: location.origin + location.pathname, submitted_at: new Date().toISOString()
     };
     enqueue(lead);
+    lastLeadId = lead.lead_id; store.set('mc_lead', lastLeadId);
 
     flush().then(function () {
-      track();
+      firePixels();
+      logStep('registered');
       var msg = 'السلام عليكم، أنا ' + name + '، سجلت في ماستر كلاس القيادة المجاني يوم ' + dateShort + ' وأرغب في تأكيد حضوري.';
       $('wa-confirm').href = waBase + '?text=' + encodeURIComponent(msg);
       submitting = false; submitBtn.disabled = false; submitBtn.textContent = SUBMIT_LABEL;
@@ -622,6 +665,8 @@ body.modal-open .sticky{display:none}
       $('mc-success-title').focus();
     });
   });
+
+  $('wa-confirm').addEventListener('click', function () { logStep('wa_click'); });
 
   // ----- Fade-up on scroll -----
   (function () {

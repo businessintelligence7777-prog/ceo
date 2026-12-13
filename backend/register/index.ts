@@ -45,7 +45,7 @@ Deno.serve(async (req: Request) => {
 
   // The page re-sends until it gets a success reply; the same lead_id is stored only once.
   const { error } = await supabase.from("registrations").upsert({
-    lead_id: leadId, name, phone, email,
+    lead_id: leadId, name, phone, email, visitor_id: clean(p.visitor_id, 64),
     utm_source: clean(p.utm_source, 100), utm_medium: clean(p.utm_medium, 100),
     utm_campaign: clean(p.utm_campaign, 100), utm_content: clean(p.utm_content, 100),
     utm_term: clean(p.utm_term, 100), click_id: clean(p.click_id, 200),
