@@ -449,7 +449,7 @@ body.modal-open .sticky{display:none}
     DATE_TEXT: "الاثنين 14 ديسمبر 2026",
     TIME_TEXT: "7:00 مساءً بتوقيت السعودية · 6:00 مساءً بتوقيت مصر",
     WHATSAPP_NUMBER: "201041091902",
-    FORM_ENDPOINT: "PASTE_URL_HERE"
+    FORM_ENDPOINT: "https://zkzlkjjbdnpjehehkgkb.supabase.co/functions/v1/register"
   };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -546,13 +546,15 @@ body.modal-open .sticky{display:none}
   function enqueue(lead) { var q = getQueue(); q.push(lead); store.set(QUEUE_KEY, q.slice(-20)); }
   function dequeue(id) { store.set(QUEUE_KEY, getQueue().filter(function (l) { return l.lead_id !== id; })); }
   function send(lead) {
-    var opts = { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(lead).toString(), keepalive: true };
+    var opts = { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(lead).toString(), keepalive: true };
     var timer;
     if (typeof AbortController === 'function') {
       var ac = new AbortController(); opts.signal = ac.signal;
       timer = setTimeout(function () { ac.abort(); }, 10000);
     }
-    return fetch(CONFIG.FORM_ENDPOINT, opts).then(function () { return true; }, function () { return false; })
+    // Delivered only when the server confirms it saved the row. A 400 means the server rejected the
+    // data as invalid, so retrying can never succeed and the entry is dropped from the queue.
+    return fetch(CONFIG.FORM_ENDPOINT, opts).then(function (r) { return r.ok || r.status === 400; }, function () { return false; })
       .then(function (ok) { clearTimeout(timer); return ok; });
   }
   // Sends everything still waiting; a failed one stays queued and is retried on the next visit or when back online.
