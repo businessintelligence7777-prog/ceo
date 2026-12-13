@@ -197,6 +197,10 @@ body.modal-open .sticky{display:none}
 .wa-btn:hover{background:#3be07a;color:#06281a}
 .wa-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .wa-btn .ic{font-size:26px;margin-inline-end:10px}
+.cal-btn{width:100%;border:1px solid var(--gold);color:var(--gold);border-radius:14px;font-size:16px;font-weight:600;min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 16px;transition:background .2s,color .2s}
+.cal-btn:hover{background:var(--gold);color:var(--bg)}
+.cal-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.cal-btn .ic{font-size:20px}
 .text-btn{background:transparent;border:0;color:var(--muted);font-size:14px;min-height:44px;padding:0 20px;cursor:pointer;text-decoration:underline}
 .text-btn:hover{color:#fff}
 .text-btn:focus-visible{outline:2px solid var(--gold)}
@@ -385,7 +389,7 @@ body.modal-open .sticky{display:none}
       <form class="form" id="mc-form" novalidate>
         <div class="form-head">
           <h2 id="mc-modal-title">احجز مقعدك المجاني</h2>
-          <p>املأ بياناتك، وسيصلك لينك المحاضرة على الإيميل أو الواتساب.</p>
+          <p>املأ بياناتك، وسيصلك لينك المحاضرة على الواتساب.</p>
         </div>
         <div class="field">
           <label for="mc-name">الاسم بالكامل</label>
@@ -409,14 +413,9 @@ body.modal-open .sticky{display:none}
           <div class="err" id="err-phone" role="alert"></div>
         </div>
         <div class="field">
-          <label for="mc-email">البريد الإلكتروني</label>
-          <input class="input ltr" id="mc-email" name="email" type="email" inputmode="email" autocomplete="email" required dir="ltr" aria-describedby="err-email">
-          <div class="err" id="err-email" role="alert"></div>
-        </div>
-        <div class="field">
           <label class="consent" for="mc-consent">
             <input id="mc-consent" name="consent" type="checkbox" required aria-describedby="err-consent">
-            <span>أوافق على التواصل معي عبر الإيميل والواتساب بخصوص هذه المحاضرة.</span>
+            <span>أوافق على التواصل معي عبر الواتساب بخصوص هذه المحاضرة.</span>
           </label>
           <div class="err" id="err-consent" role="alert"></div>
         </div>
@@ -427,13 +426,13 @@ body.modal-open .sticky{display:none}
       <div class="success" id="mc-success" hidden>
         <div class="ok-circle" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg></div>
         <h2 id="mc-success-title" tabindex="-1">تم حجز مقعدك</h2>
-        <p>أرسلنا تفاصيل المحاضرة إلى بريدك الإلكتروني.</p>
         <div class="when-box">
           <span><svg class="ic ico" aria-hidden="true" focusable="false"><use href="#i-calendar-blank"/></svg><span data-cfg="date"></span></span>
           <span><svg class="ic ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span data-cfg="time"></span></span>
         </div>
-        <p>انتظر لينك المحاضرة على الإيميل أو الواتساب.</p>
+        <p>سيصلك لينك المحاضرة على الواتساب.</p>
         <a class="wa-btn" id="wa-confirm" href="https://wa.me/201041091902" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg>أكّد حضورك عبر واتساب</a>
+        <a class="cal-btn" id="cal-link" href="#" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-calendar-blank"/></svg>احفظ الموعد في التقويم</a>
         <button type="button" class="text-btn" data-close-modal>إغلاق</button>
       </div>
     </div>
@@ -448,6 +447,11 @@ body.modal-open .sticky{display:none}
   var CONFIG = {
     DATE_TEXT: "الاثنين 14 ديسمبر 2026",
     TIME_TEXT: "7:00 مساءً بتوقيت السعودية · 6:00 مساءً بتوقيت مصر",
+    // Start of the session in UTC (7:00 PM Saudi = 16:00 UTC). Used only by the "save to calendar" button;
+    // keep it in step with DATE_TEXT / TIME_TEXT.
+    EVENT_START_UTC: "2026-12-14T16:00:00Z",
+    EVENT_DURATION_MIN: 90,
+    EVENT_TITLE: "ماستر كلاس القيادة المجاني | CEO Business School",
     WHATSAPP_NUMBER: "201041091902",
     FORM_ENDPOINT: "https://zkzlkjjbdnpjehehkgkb.supabase.co/functions/v1/register"
   };
@@ -461,11 +465,17 @@ body.modal-open .sticky{display:none}
   all('[data-cfg]').forEach(function (el) { el.textContent = cfgText[el.getAttribute('data-cfg')] || ''; });
   var waBase = 'https://wa.me/' + CONFIG.WHATSAPP_NUMBER;
   $('wa-confirm').href = waBase;
+  (function () {
+    var start = new Date(CONFIG.EVENT_START_UTC), end = new Date(start.getTime() + CONFIG.EVENT_DURATION_MIN * 60000);
+    var stamp = function (d) { return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
+    $('cal-link').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(CONFIG.EVENT_TITLE) +
+      '&dates=' + stamp(start) + '/' + stamp(end) + '&details=' + encodeURIComponent(CONFIG.TIME_TEXT + ' · أونلاين');
+  })();
 
   // ----- Modal -----
   var modal = $('mc-modal'), panel = modal.querySelector('.panel');
   var form = $('mc-form'), success = $('mc-success'), submitBtn = $('mc-submit');
-  var fName = $('mc-name'), fCode = $('mc-code'), fPhone = $('mc-phone'), fEmail = $('mc-email'), fConsent = $('mc-consent');
+  var fName = $('mc-name'), fCode = $('mc-code'), fPhone = $('mc-phone'), fConsent = $('mc-consent');
   var lastFocus = null, submitting = false;
   var SUBMIT_LABEL = submitBtn.textContent, SUBMITTING_LABEL = 'جارٍ الحجز…';
 
@@ -504,7 +514,6 @@ body.modal-open .sticky{display:none}
   var fields = {
     name: { el: fName, err: $('err-name') },
     phone: { el: fPhone, err: $('err-phone') },
-    email: { el: fEmail, err: $('err-email') },
     consent: { el: fConsent, err: $('err-consent') }
   };
   function setError(key, msg) {
@@ -515,7 +524,6 @@ body.modal-open .sticky{display:none}
   fName.addEventListener('input', function () { setError('name'); });
   fPhone.addEventListener('input', function () { setError('phone'); });
   fCode.addEventListener('change', function () { setError('phone'); });
-  fEmail.addEventListener('input', function () { setError('email'); });
   fConsent.addEventListener('change', function () { setError('consent'); });
 
   function cleanPhone(v) { return String(v).replace(/[\s\-()]/g, '').replace(/^0+/, ''); }
@@ -583,11 +591,10 @@ body.modal-open .sticky{display:none}
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (submitting) return;
-    var name = fName.value.trim(), email = fEmail.value.trim(), phone = cleanPhone(fPhone.value);
+    var name = fName.value.trim(), phone = cleanPhone(fPhone.value);
     var errors = {};
     if (name.length < 3) errors.name = 'اكتب اسمك بالكامل.';
     if (!/^\d{7,12}$/.test(phone)) errors.phone = 'اكتب رقم جوال صحيح.';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) errors.email = 'اكتب بريدًا إلكترونيًا صحيحًا.';
     if (!fConsent.checked) errors.consent = 'من فضلك وافق على التواصل معك بخصوص المحاضرة.';
     Object.keys(fields).forEach(function (k) { setError(k, errors[k]); });
     var bad = Object.keys(fields).filter(function (k) { return errors[k]; });
@@ -595,7 +602,7 @@ body.modal-open .sticky{display:none}
 
     submitting = true; submitBtn.disabled = true; submitBtn.textContent = SUBMITTING_LABEL;
     var lead = {
-      lead_id: newId(), name: name, phone: fCode.value + phone, email: email,
+      lead_id: newId(), name: name, phone: fCode.value + phone,
       utm_source: tracking.utm_source || '', utm_medium: tracking.utm_medium || '', utm_campaign: tracking.utm_campaign || '',
       utm_content: tracking.utm_content || '', utm_term: tracking.utm_term || '',
       click_id: tracking.click_id || '', referrer: tracking.referrer || '',
@@ -608,6 +615,7 @@ body.modal-open .sticky{display:none}
       var msg = 'السلام عليكم، أنا ' + name + '، سجلت في ماستر كلاس القيادة المجاني يوم ' + dateShort + ' وأرغب في تأكيد حضوري.';
       $('wa-confirm').href = waBase + '?text=' + encodeURIComponent(msg);
       submitting = false; submitBtn.disabled = false; submitBtn.textContent = SUBMIT_LABEL;
+      $('mc-success-title').textContent = 'تم حجز مقعدك يا ' + name.split(/\s+/)[0];
       form.hidden = true; success.hidden = false;
       panel.setAttribute('aria-labelledby', 'mc-success-title');
       panel.scrollTop = 0;
